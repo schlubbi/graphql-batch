@@ -49,10 +49,22 @@ module GraphQL::Batch
       @executor = nil
       @queue = nil
       @cache = nil
+      @spare_queue = nil
+    end
+
+    # Reset for reuse across batches — clears cache in-place, reuses queue array
+    def reset
+      @cache.clear if @cache
+      if @queue
+        @queue.clear
+        @spare_queue = @queue
+      end
+      @queue = nil
     end
 
     def load(key)
-      cache[cache_key(key)] ||= begin
+      c = @cache ||= {}
+      c[cache_key(key)] ||= begin
         queue << key
         ::Promise.new.tap { |promise| promise.source = self }
       end
@@ -63,7 +75,8 @@ module GraphQL::Batch
     end
 
     def prime(key, value)
-      cache[cache_key(key)] ||= ::Promise.resolve(value).tap { |p| p.source = self }
+      c = @cache ||= {}
+      c[cache_key(key)] ||= ::Promise.resolve(value).tap { |p| p.source = self }
     end
 
     def resolve # :nodoc:
@@ -78,6 +91,11 @@ module GraphQL::Batch
       check_for_broken_promises(load_keys)
     rescue => err
       reject_pending_promises(load_keys, err)
+    ensure
+      if load_keys
+        load_keys.clear
+        @spare_queue = load_keys
+      end
     end
 
     # Interface to add custom code for purposes such as instrumenting the performance of the loader.
@@ -146,16 +164,19 @@ module GraphQL::Batch
       end
     end
 
-    def cache
-      @cache ||= {}
-    end
-
     def queue
-      @queue ||= []
+      @queue ||= if @spare_queue
+        q = @spare_queue
+        @spare_queue = nil
+        q
+      else
+        []
+      end
     end
 
     def promise_for(load_key)
-      cache.fetch(cache_key(load_key))
+      c = @cache ||= {}
+      c.fetch(cache_key(load_key))
     end
 
     def reject_pending_promises(load_keys, err)
