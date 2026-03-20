@@ -1,15 +1,11 @@
 module GraphQL::Batch
   class Loader
-    # Use new argument forwarding syntax if available as an optimization
-    if RUBY_ENGINE && Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("2.7")
-      class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
-        def self.for(...)
-          current_executor.loader(loader_key_for(...)) { new(...) }
-        end
-      RUBY
-    else
-      def self.for(*group_args)
-        current_executor.loader(loader_key_for(*group_args)) { new(*group_args) }
+    # Fast path for no-args case (most common), avoids loader_key_for allocations
+    def self.for(*group_args, **group_kwargs)
+      if group_args.empty? && group_kwargs.empty?
+        current_executor.loader(self) { new }
+      else
+        current_executor.loader(loader_key_for(*group_args, **group_kwargs)) { new(*group_args, **group_kwargs) }
       end
     end
 
