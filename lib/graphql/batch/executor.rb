@@ -1,7 +1,8 @@
 module GraphQL::Batch
   class Executor
     THREAD_KEY = :"#{name}.batched_queries"
-    private_constant :THREAD_KEY
+    REUSE_KEY = :"#{name}.reusable"
+    private_constant :THREAD_KEY, :REUSE_KEY
 
     class << self
       def current
@@ -13,7 +14,16 @@ module GraphQL::Batch
       end
 
       def start_batch(executor_class)
-        executor = Thread.current[THREAD_KEY] ||= executor_class.new
+        executor = Thread.current[THREAD_KEY]
+        unless executor
+          reusable = Thread.current[REUSE_KEY]
+          executor = if reusable && reusable.is_a?(executor_class)
+            reusable
+          else
+            executor_class.new
+          end
+          Thread.current[THREAD_KEY] = executor
+        end
         executor.increment_level
       end
 
@@ -23,6 +33,7 @@ module GraphQL::Batch
           raise NoExecutorError, 'Cannot end a batch without an Executor.'
         end
         return unless executor.decrement_level < 1
+        Thread.current[REUSE_KEY] = executor
         self.current = nil
       end
     end
