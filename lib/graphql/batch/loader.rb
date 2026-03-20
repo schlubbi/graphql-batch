@@ -14,7 +14,13 @@ module GraphQL::Batch
     end
 
     def self.loader_key_for(*group_args, **group_kwargs)
-      [self, group_kwargs, group_args]
+      if group_args.empty?
+        group_kwargs.empty? ? self : [self, group_kwargs]
+      elsif group_kwargs.empty?
+        group_args.unshift(self)
+      else
+        [self, group_kwargs, group_args]
+      end
     end
 
     def self.load(key)
