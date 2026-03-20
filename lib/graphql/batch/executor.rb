@@ -62,7 +62,7 @@ module GraphQL::Batch
     end
 
     def clear
-      @loaders.clear
+      @loaders.each_value(&:reset)
     end
 
     def increment_level
