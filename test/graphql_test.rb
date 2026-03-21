@@ -1,4 +1,6 @@
-require_relative 'test_helper'
+# frozen_string_literal: true
+
+require_relative "test_helper"
 
 class GraphQL::GraphQLTest < Minitest::Test
   attr_reader :queries

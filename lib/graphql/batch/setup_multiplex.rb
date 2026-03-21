@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module GraphQL::Batch
   class SetupMultiplex
     def initialize(schema, executor_class:)

@@ -1,4 +1,6 @@
-require_relative 'test_helper'
+# frozen_string_literal: true
+
+require_relative "test_helper"
 
 class GraphQL::Batch::LoaderTest < Minitest::Test
   class GroupCountLoader < GraphQL::Batch::Loader

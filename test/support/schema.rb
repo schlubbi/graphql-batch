@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ImageType < GraphQL::Schema::Object
   field :id, ID, null: false
   field :filename, String, null: false
@@ -14,7 +16,7 @@ class ProductVariantType < GraphQL::Schema::Object
     end
   end
 
-  field :product, GraphQL::Schema::LateBoundType.new('Product'), null: false
+  field :product, GraphQL::Schema::LateBoundType.new("Product"), null: false
 
   def product
     RecordLoader.for(Product).load(object.product_id)
@@ -42,7 +44,7 @@ class ProductType < GraphQL::Schema::Object
   field :non_null_but_raises, String, null: false
 
   def non_null_but_raises
-    raise GraphQL::ExecutionError, 'Error'
+    raise GraphQL::ExecutionError, "Error"
   end
 
   field :variants, [ProductVariantType], null: true
@@ -69,7 +71,7 @@ class QueryType < GraphQL::Schema::Object
   field :load_execution_error, String, null: true
 
   def load_execution_error
-    RecordLoader.for(Product).load(1).then do |product|
+    RecordLoader.for(Product).load(1).then do |_product|
       raise GraphQL::ExecutionError, "test error message"
     end
   end
@@ -77,14 +79,14 @@ class QueryType < GraphQL::Schema::Object
   field :non_null_but_raises, ProductType, null: false
 
   def non_null_but_raises
-    raise GraphQL::ExecutionError, 'Error'
+    raise GraphQL::ExecutionError, "Error"
   end
 
   field :non_null_but_promise_raises, String, null: false
 
   def non_null_but_promise_raises
     NilLoader.load.then do
-      raise GraphQL::ExecutionError, 'Error'
+      raise GraphQL::ExecutionError, "Error"
     end
   end
 

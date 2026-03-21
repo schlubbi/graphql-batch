@@ -1,4 +1,6 @@
-require_relative 'test_helper'
+# frozen_string_literal: true
+
+require_relative "test_helper"
 
 class GraphQL::BatchTest < Minitest::Test
   def test_batch

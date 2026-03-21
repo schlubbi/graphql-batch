@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module GraphQL::Batch
   class Loader
     # Fast path for no-args case (most common), avoids loader_key_for allocations
@@ -34,10 +36,10 @@ module GraphQL::Batch
         executor = Executor.current
 
         unless executor
-          raise GraphQL::Batch::NoExecutorError, 'Cannot create loader without'\
-            ' an Executor. Wrap the call to `for` with `GraphQL::Batch.batch`'\
-            ' or use `GraphQL::Batch::SetupMultiplex` as a query instrumenter if'\
-            ' using with `graphql-ruby`'
+          raise GraphQL::Batch::NoExecutorError, "Cannot create loader without"\
+            " an Executor. Wrap the call to `for` with `GraphQL::Batch.batch`"\
+            " or use `GraphQL::Batch::SetupMultiplex` as a query instrumenter if"\
+            " using with `graphql-ruby`"
         end
 
         executor
